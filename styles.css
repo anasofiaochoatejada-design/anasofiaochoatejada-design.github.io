@@ -122,7 +122,7 @@ button{font:inherit;color:inherit}
 .page--home{padding-bottom:0}
 .home{
   min-height:calc(100svh - var(--nav-h) - 72px);display:flex;flex-direction:column;
-  align-items:center;justify-content:center;text-align:center;padding:12vh var(--pad) 0;
+  align-items:center;justify-content:center;text-align:center;padding:3vh var(--pad) 0;
 }
 .home__hi{
   margin:0;font-family:var(--f-futura);font-weight:600;text-transform:uppercase;
@@ -130,7 +130,7 @@ button{font:inherit;color:inherit}
   position:relative;z-index:2;
 }
 .home__name{
-  margin:-.48em 0 0;font-family:var(--f-zaner);font-weight:800;line-height:.95;
+  margin:-.075em 0 0;font-family:var(--f-zaner);font-weight:800;line-height:.95;
   color:#7a3a3a;position:relative;z-index:1;
   font-size:clamp(96px,15vw,230px);transform:translateX(.12em);
 }
