@@ -262,7 +262,7 @@ button{font:inherit;color:inherit}
 
 /* ---------- contact ---------- */
 .page--contact{position:relative;overflow:hidden;padding:0;height:100vh;height:100svh;min-height:560px}
-.contact__word{position:absolute;left:var(--pad);bottom:7vh;width:min(560px,48vw);height:auto}
+.contact__word{position:absolute;left:var(--pad);bottom:16vh;width:min(560px,48vw);height:auto}
 .postit{
   position:absolute;top:calc(var(--nav-h) + 4vh);right:var(--pad);width:min(450px,38vw,62vh);
   transform:rotate(5deg);container-type:inline-size;
@@ -354,7 +354,7 @@ button{font:inherit;color:inherit}
   .cards__postit{width:44vw;margin:0 0 30px 0}
   .stack{width:70%}
 
-  .contact__word{width:74vw;bottom:6svh}
+  .contact__word{width:74vw;bottom:13svh}
   .postit{width:min(86vw,58svh);right:50%;margin-right:calc(min(86vw,58svh) / -2);top:calc(var(--nav-h) + 3svh)}
   .postit__text{font-size:clamp(10px,3.7cqi,15px)}
 }
