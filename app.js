@@ -107,35 +107,41 @@
   /* ---------------- carousels ---------------- */
   document.querySelectorAll("[data-carousel]").forEach(function (car) {
     var track = car.querySelector(".car__track");
-    var prev = car.querySelector(".car__btn--prev");
-    var next = car.querySelector(".car__btn--next");
+    var bar = car.querySelector(".car__bar");
+    var thumb = car.querySelector(".car__thumb");
     function update() {
       var max = track.scrollWidth - track.clientWidth;
-      car.classList.toggle("at-start", track.scrollLeft <= 4);
-      car.classList.toggle("at-end", track.scrollLeft >= max - 4);
+      car.classList.toggle("no-overflow", max <= 4);
+      var ratio = Math.min(1, track.clientWidth / track.scrollWidth);
+      var p = max > 0 ? track.scrollLeft / max : 0;
+      thumb.style.width = (Math.max(ratio, 0.12) * 100) + "%";
+      thumb.style.left = (p * (1 - Math.max(ratio, 0.12)) * 100) + "%";
+      bar.setAttribute("aria-valuenow", Math.round(p * 100));
     }
     car._update = update;
-    function step(dir) {
-      var items = Array.prototype.slice.call(track.querySelectorAll(".car__item"));
-      var pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
-      var x = track.scrollLeft, target = null;
-      if (dir > 0) {
-        for (var i = 0; i < items.length; i++) { var l = items[i].offsetLeft - pad; if (l > x + 8) { target = l; break; } }
-        if (target === null) target = track.scrollWidth;
-      } else {
-        for (var j = items.length - 1; j >= 0; j--) { var l2 = items[j].offsetLeft - pad; if (l2 < x - 8) { target = l2; break; } }
-        if (target === null) target = 0;
-      }
-      track.scrollTo({ left: target, behavior: reduceMotion ? "auto" : "smooth" });
+    function scrollToRatio(clientX, smooth) {
+      var r = bar.getBoundingClientRect();
+      var tw = thumb.getBoundingClientRect().width;
+      var p = (clientX - r.left - tw / 2) / Math.max(1, r.width - tw);
+      p = Math.max(0, Math.min(1, p));
+      track.scrollTo({ left: p * (track.scrollWidth - track.clientWidth), behavior: smooth && !reduceMotion ? "smooth" : "auto" });
     }
-    next.addEventListener("click", function () { step(1); });
-    prev.addEventListener("click", function () { step(-1); });
+    var dragBar = false;
+    bar.addEventListener("pointerdown", function (e) {
+      dragBar = true; bar.classList.add("dragging"); track.classList.add("dragging");
+      bar.setPointerCapture(e.pointerId); scrollToRatio(e.clientX, true); e.preventDefault();
+    });
+    bar.addEventListener("pointermove", function (e) { if (dragBar) scrollToRatio(e.clientX, false); });
+    function endBar() { dragBar = false; bar.classList.remove("dragging"); track.classList.remove("dragging"); }
+    bar.addEventListener("pointerup", endBar);
+    bar.addEventListener("pointercancel", endBar);
     track.addEventListener("scroll", update, { passive: true });
     track.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+      var stepPx = track.clientWidth * 0.6;
+      if (e.key === "ArrowRight") { e.preventDefault(); track.scrollBy({ left: stepPx, behavior: "smooth" }); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); track.scrollBy({ left: -stepPx, behavior: "smooth" }); }
     });
-    // mouse drag to scroll sideways (touch/trackpad scroll natively)
+    // mouse drag on the images (touch/trackpad scroll natively)
     var down = false, sx = 0, sl = 0, moved = false;
     track.addEventListener("pointerdown", function (e) {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
@@ -149,8 +155,7 @@
     });
     window.addEventListener("pointerup", function () {
       if (!down) return;
-      down = false;
-      track.classList.remove("dragging");
+      down = false; track.classList.remove("dragging");
     });
     track.querySelectorAll("img").forEach(function (im) { im.addEventListener("load", update); });
     window.addEventListener("resize", update);
