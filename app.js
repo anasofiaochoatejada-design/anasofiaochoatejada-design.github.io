@@ -174,76 +174,36 @@
   ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
     window.addEventListener(ev, unlockAudio, { passive: true });
   });
-  function penSound(ms) {
-    // soft pencil: only for the first moment of writing, gentle and quiet
+  function popSound() {
+    // soft "pop": short sine with a quick pitch drop
     if (!audio || audio.state !== "running" || reduceMotion) return;
-    var dur = Math.min(ms, 1100) / 1000;
-    var t0 = audio.currentTime + 0.02;
-    var src = audio.createBufferSource(); src.buffer = noise; src.loop = true;
-    var bp = audio.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.4; bp.frequency.value = 2000;
-    var lp = audio.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4200;
-    var g = audio.createGain(); g.gain.value = 0.0001;
-    var master = audio.createGain();
-    master.gain.setValueAtTime(0.0001, t0);
-    master.gain.linearRampToValueAtTime(0.16, t0 + 0.12);
-    master.gain.setValueAtTime(0.16, t0 + dur * 0.6);
-    master.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(master); master.connect(audio.destination);
-    var t = t0;
-    while (t < t0 + dur) {
-      var stroke = 0.09 + Math.random() * 0.12, peak = 0.35 + Math.random() * 0.35;
-      g.gain.setTargetAtTime(peak, t, 0.03);
-      g.gain.setTargetAtTime(0.05, t + stroke * 0.75, 0.04);
-      bp.frequency.setTargetAtTime(1700 + Math.random() * 1000, t, 0.05);
-      t += stroke + Math.random() * 0.05;
-    }
-    src.start(t0);
-    src.stop(t0 + dur + 0.1);
+    var t = audio.currentTime + 0.01;
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(720, t);
+    o.frequency.exponentialRampToValueAtTime(190, t + 0.09);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+    o.connect(g); g.connect(audio.destination);
+    o.start(t); o.stop(t + 0.15);
   }
 
-  /* ---------------- handwritten annotations ---------------- */
+  /* ---------------- annotations (pop in) ---------------- */
   var annos = Array.prototype.slice.call(document.querySelectorAll(".anno"));
-  annos.forEach(function (a) {
-    var t = a.querySelector(".anno__text");
-    var words = t.textContent.split(" ");
-    t.textContent = "";
-    words.forEach(function (w, wi) {
-      var ws = document.createElement("span"); ws.className = "w";
-      for (var i = 0; i < w.length; i++) { var c = document.createElement("span"); c.className = "c"; c.textContent = w[i]; ws.appendChild(c); }
-      t.appendChild(ws);
-      if (wi < words.length - 1) t.appendChild(document.createTextNode(" "));
-    });
-    t.setAttribute("aria-label", words.join(" "));
-  });
-  function writeAnno(a) {
-    if (a._state) return;
-    a._state = "writing";
-    var chars = a.querySelectorAll(".c");
-    if (reduceMotion) { a.classList.add("is-drawn"); chars.forEach(function (c) { c.classList.add("on"); }); a._state = "done"; return; }
-    a.classList.add("is-drawn");
-    var per = 45, delay = 750, i = 0;
-    a._timers = [];
-    a._timers.push(setTimeout(function () {
-      penSound(chars.length * per + 150);
-      (function tick() {
-        if (i >= chars.length) { a._state = "done"; return; }
-        chars[i].classList.add("on");
-        var ch = chars[i].textContent; i++;
-        a._timers.push(setTimeout(tick, per + (/[.,]/.test(ch) ? 160 : Math.random() * 25)));
-      })();
-    }, delay));
+  function popAnno(a) {
+    if (a._done) return;
+    a._done = true;
+    a._timer = setTimeout(function () { a.classList.add("is-popped"); popSound(); }, 250);
   }
   function resetAnnotations(page) {
     page.querySelectorAll(".anno").forEach(function (a) {
-      (a._timers || []).forEach(clearTimeout);
-      a._state = null;
-      a.classList.remove("is-drawn");
-      a.querySelectorAll(".c").forEach(function (c) { c.classList.remove("on"); });
+      clearTimeout(a._timer); a._done = false; a.classList.remove("is-popped");
     });
   }
   var annoIO = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
-      if (en.isIntersecting && en.intersectionRatio >= 0.55) writeAnno(en.target);
+      if (en.isIntersecting && en.intersectionRatio >= 0.55) popAnno(en.target);
     });
   }, { threshold: [0, 0.55, 1] });
   annos.forEach(function (a) { annoIO.observe(a); });
