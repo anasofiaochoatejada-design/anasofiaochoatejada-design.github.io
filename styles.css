@@ -329,8 +329,14 @@ button{font:inherit;color:inherit}
   .t-zaner{font-size:clamp(50px,14.5vw,76px)}
   .t-zaner--lower{font-size:clamp(74px,21vw,112px)}
   .ptitle:has(.t-zaner--lower){margin-bottom:38px}
-  #rockazoo .t-zaner--lower{font-size:clamp(170px,46vw,280px)}
-  #rockazoo .ptitle{margin-bottom:64px}
+  /* phone: script word drops to its own line so it never gets cut */
+  .ptitle:not(.ptitle--zaner-only) .t-zaner{display:block;width:fit-content;max-width:100%;margin:-.22em 0 0 auto;top:0;line-height:1;font-size:clamp(46px,13vw,64px)}
+  .ptitle:not(.ptitle--zaner-only) .t-zaner--lower{font-size:clamp(66px,19vw,96px);margin-top:-.32em}
+  .ptitle:has(.t-zaner){margin-bottom:26px}
+  #loewe .t-zaner--lower{margin-left:auto}
+  #rockazoo .t-zaner--lower{line-height:.6;font-size:clamp(120px,34vw,180px);margin-top:-.2em}
+
+  #rockazoo .ptitle{margin-bottom:34px}
   .ptitle--zaner-only .t-zaner{font-size:clamp(60px,17vw,90px)}
 
   .phead--aside{grid-template-columns:1fr;gap:28px}
