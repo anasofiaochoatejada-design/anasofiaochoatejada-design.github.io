@@ -130,7 +130,7 @@ button{font:inherit;color:inherit}
   position:relative;z-index:2;
 }
 .home__name{
-  margin:-.3em 0 0;font-family:var(--f-zaner);font-weight:800;line-height:.95;
+  margin:-.48em 0 0;font-family:var(--f-zaner);font-weight:800;line-height:.95;
   color:#7a3a3a;position:relative;z-index:1;
   font-size:clamp(96px,15vw,230px);transform:translateX(.12em);
 }
