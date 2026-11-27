@@ -175,26 +175,30 @@
     window.addEventListener(ev, unlockAudio, { passive: true });
   });
   function penSound(ms) {
+    // soft pencil: only for the first moment of writing, gentle and quiet
     if (!audio || audio.state !== "running" || reduceMotion) return;
-    var t0 = audio.currentTime + 0.02, dur = ms / 1000;
+    var dur = Math.min(ms, 1100) / 1000;
+    var t0 = audio.currentTime + 0.02;
     var src = audio.createBufferSource(); src.buffer = noise; src.loop = true;
-    var bp = audio.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.8; bp.frequency.value = 3000;
-    var hp = audio.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 900;
+    var bp = audio.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.4; bp.frequency.value = 2000;
+    var lp = audio.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4200;
     var g = audio.createGain(); g.gain.value = 0.0001;
-    var master = audio.createGain(); master.gain.value = 0.55;
-    src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(master); master.connect(audio.destination);
+    var master = audio.createGain();
+    master.gain.setValueAtTime(0.0001, t0);
+    master.gain.linearRampToValueAtTime(0.16, t0 + 0.12);
+    master.gain.setValueAtTime(0.16, t0 + dur * 0.6);
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(master); master.connect(audio.destination);
     var t = t0;
     while (t < t0 + dur) {
-      var stroke = 0.05 + Math.random() * 0.13, peak = 0.06 + Math.random() * 0.09;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(peak, t + 0.012);
-      g.gain.linearRampToValueAtTime(peak * 0.55, t + stroke * 0.7);
-      g.gain.linearRampToValueAtTime(0.0001, t + stroke);
-      bp.frequency.setValueAtTime(2200 + Math.random() * 2600, t);
-      t += stroke + Math.random() * 0.06;
+      var stroke = 0.09 + Math.random() * 0.12, peak = 0.35 + Math.random() * 0.35;
+      g.gain.setTargetAtTime(peak, t, 0.03);
+      g.gain.setTargetAtTime(0.05, t + stroke * 0.75, 0.04);
+      bp.frequency.setTargetAtTime(1700 + Math.random() * 1000, t, 0.05);
+      t += stroke + Math.random() * 0.05;
     }
     src.start(t0);
-    src.stop(t0 + dur + 0.2);
+    src.stop(t0 + dur + 0.1);
   }
 
   /* ---------------- handwritten annotations ---------------- */

@@ -227,7 +227,8 @@ button{font:inherit;color:inherit}
 /* ---------- graphic (branding) ---------- */
 .ghead{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 .ghead__text{grid-column:2;grid-row:1;justify-self:end;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
-.ghead__text .ptitle{margin-bottom:clamp(16px,2.4vw,30px)}
+.ghead__text .ptitle{margin-bottom:clamp(14px,2vw,24px)}
+.ghead__desc{max-width:min(36em,46vw);margin:0}
 .ghead__logo{width:clamp(170px,22vw,340px);height:auto;max-height:130px;object-fit:contain;object-position:right center}
 .ghead__postit{
   grid-column:1;grid-row:1;width:clamp(150px,23vw,340px);height:auto;margin-left:4vw;
@@ -346,7 +347,7 @@ button{font:inherit;color:inherit}
   .apps__valla,.apps__foa{width:94%}
 
   .ghead__postit{width:38vw;margin-left:0;margin-bottom:-16vw}
-  .ghead__logo{width:46vw;max-height:90px}
+  .ghead__desc{max-width:52vw;font-size:14px}
 
   .cards{grid-template-columns:1fr;gap:36px}
   .cards__postit{width:44vw;margin:0 0 30px 0}
