@@ -128,7 +128,8 @@ button{font:inherit;color:inherit}
   font-size:clamp(34px,6.4vw,96px);letter-spacing:.005em;line-height:1;
 }
 .home__name{
-  margin:-.1em 0 0;font-family:var(--f-zaner);font-weight:800;line-height:.95;
+  margin:.06em 0 0;font-family:var(--f-zaner);font-weight:800;line-height:.95;
+  color:#7a3a3a;position:relative;z-index:1;
   font-size:clamp(96px,15vw,230px);transform:translateX(.12em);
 }
 .home__body{margin-top:clamp(18px,3vh,36px);max-width:34em;font-size:clamp(14px,1.2vw,18px);line-height:1.6}
