@@ -392,3 +392,28 @@ button{font:inherit;color:inherit}
 .page.is-active .car__thumb{animation:thumbHint 1.8s ease-in-out .9s 2}
 @keyframes thumbHint{0%,100%{transform:translateX(0)}50%{transform:translateX(35%)}}
 @media (prefers-reduced-motion:reduce){.page.is-active .car__thumb{animation:none}}
+
+/* ---------- portfolio for brands (Maison Brûlée) ---------- */
+.ghead--flip .ghead__text{grid-column:1;justify-self:start;text-align:left;align-items:flex-start}
+.ghead__body{margin:0;max-width:30em;text-align:left}
+.pnote{
+  grid-column:2;grid-row:1;justify-self:end;position:relative;z-index:5;
+  width:clamp(150px,21vw,300px);margin-right:4vw;margin-bottom:calc(clamp(30px,6vw,90px) * -1);
+  transform:rotate(9deg);container-type:inline-size;filter:drop-shadow(0 16px 22px rgba(64,2,2,.18));
+}
+.pnote img{width:100%;height:auto}
+.pnote__word{
+  position:absolute;left:0;right:0;top:56%;transform:translateY(-50%) rotate(-3deg);text-align:center;
+  font-family:var(--f-zaner);font-weight:800;font-size:22cqi;line-height:1;color:var(--wine);white-space:nowrap;
+}
+.car--pages{--ch:clamp(420px,78vh,880px)}
+.car--pages .car__track{gap:0}
+.car--pages .car__track::after{flex-basis:var(--pad)}
+.car--pages .car__item{border-radius:0}
+.car--pages .car__item + .car__item{box-shadow:inset 1px 0 0 rgba(64,2,2,.06)}
+@media (max-width:820px){
+  .pnote{width:36vw;margin-right:2vw;margin-bottom:-12vw}
+  .ghead--flip .ghead__text{padding-top:6px}
+  .ghead__body{max-width:52vw;font-size:14px}
+  .car--pages{--ch:clamp(340px,64svh,560px)}
+}
